@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rekap Kehadiran Pengajar Ekskul</title>
+<meta name="claude:search" content="Aplikasi rekap kehadiran pengajar ekstrakurikuler SMPIT Insan Mandiri Jagakarsa. Pengguna mengisi kehadiran tiap pertemuan, honor dihitung otomatis, membuat teks laporan WhatsApp per pengajar, dan ringkasan pengajuan dana bulanan. Tampilan bersih dengan tabel dan kartu ringkasan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2a24;--mut:#667068;--line:#dfe3dc;--pri:#1f7a5a;--priink:#fff;--soft:#e5f2ec;--warn:#fff7d6;--bad:#b3392f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111613;--card:#1a211d;--ink:#e8eee9;--mut:#9aa89f;--line:#2b352f;--pri:#4cc79b;--priink:#0b1f17;--soft:#1f3329;--warn:#3a3517;--bad:#ff8b80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111613;--card:#1a211d;--ink:#e8eee9;--mut:#9aa89f;--line:#2b352f;--pri:#4cc79b;--priink:#0b1f17;--soft:#1f3329;--warn:#3a3517;--bad:#ff8b80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}.sub{color:var(--mut);font-size:13px;margin:2px 0 14px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+.tab,.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px;cursor:pointer}
+.tab.on,.btn.pri{background:var(--pri);color:var(--priink);border-color:var(--pri)}
+.btn.bad{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.c b{display:block;font-size:20px}.c span{color:var(--mut);font-size:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.ov{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:600;white-space:nowrap}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 7px}
+input[type=date]{width:128px}input[type=number]{width:90px}
+td select{width:100px}
+.st-Hadir{background:var(--soft)}.st-Izin{background:var(--warn)}.st-Tidak\ Hadir{background:color-mix(in srgb,var(--bad) 20%,var(--card))}
+.num{text-align:right;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+textarea{width:100%;min-height:210px}
+.x{border:0;background:none;color:var(--bad);cursor:pointer;font-size:16px}
+.hint{color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Rekap Kehadiran Pengajar Ekskul</h1>
+<div class="sub">SMPIT Insan Mandiri Jagakarsa</div>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+</div>
+<script>
+const ST=["Hadir","Tidak Hadir","Izin"];
+const d=(a,b,c,e,h,m)=>({ekskul:a,hari:b,pengajar:c,honor:h,m:m.map(x=>x?[x,"Hadir"]:["",""]),id:e});
+const def=()=>({bulan:"November",tahun:2026,tab:"rekap",sel:0,
+rows:[
+d("Panahan","Senin","Daryanto, M.Pd",1,75000,["2026-11-01","2026-11-09","2026-11-16","2026-11-23",""]),
+d("Sains Club","Selasa","Nur Jamilah, S.Pd",2,50000,["2026-11-02","2026-11-10","2026-11-17","2026-11-24",""]),
+d("Badminton","Rabu","Rohmat, M.Pd",3,50000,["2026-11-03","2026-11-11","2026-11-18","2026-11-25",""]),
+d("Futsal","Rabu","M. Arbiansa",4,50000,["2026-11-03","2026-11-11","2026-11-18","2026-11-25",""]),
+d("Tahfidz","Kamis","Rahul Okta Pratama",5,50000,["2026-11-05","2026-11-12","2026-11-19","2026-11-26",""]),
+d("English Club","Kamis","Marlina, S.Pd",6,50000,["2026-11-05","2026-11-12","2026-11-19","2026-11-26",""]),
+d("Renang","Kamis","Daryanto, M.Pd",7,75000,["2026-11-05","2026-11-12","2026-11-19","2026-11-26",""]),
+d("Paskibra","Jum'at","Adisa Ananda Putri, S.Pd",8,50000,["2026-11-06","2026-11-13","2026-11-20","2026-11-27",""])],
+aju:[{u:"Honor ekskul SMPIT",h:0,k:"otomatis dari rekap",auto:1},{u:"Honor Bendahara",h:200000,k:""},{u:"Honor PJ ekskul",h:250000,k:""}]});
+let S=def();
+S.rows[4].m[2][1]="Izin";
+try{const v=localStorage.getItem("ekskul-v1");if(v)S=JSON.parse(v)}catch(e){}
+const save=()=>{try{localStorage.setItem("ekskul-v1",JSON.stringify(S))}catch(e){}};
+const rp=n=>"Rp "+Math.round(n||0).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hadir=r=>r.m.filter(x=>x[1]==="Hadir").length;
+const gaji=r=>hadir(r)*r.honor;
+const total=()=>S.rows.reduce((a,r)=>a+gaji(r),0);
+const fd=s=>{if(!s)return"-";const[y,m,dd]=s.split("-");return dd+"/"+m+"/"+y};
+let reset=0;
+
+function render(){
+ const T=[["rekap","Rekap Kehadiran"],["lap","Laporan WhatsApp"],["aju","Pengajuan Dana"]];
+ tabs.innerHTML=T.map(t=>`<button class="tab ${S.tab===t[0]?"on":""}" data-tab="${t[0]}">${t[1]}</button>`).join("");
+ view.innerHTML=S.tab==="rekap"?vRekap():S.tab==="lap"?vLap():vAju();
+}
+function vRekap(){
+ const tot=S.rows.reduce((a,r)=>a+hadir(r),0),all=S.rows.reduce((a,r)=>a+r.m.filter(x=>x[1]).length,0);
+ return `<div class="cards">
+ <div class="c"><b>${S.rows.length}</b><span>Ekskul</span></div>
+ <div class="c"><b>${tot}/${all}</b><span>Pertemuan hadir</span></div>
+ <div class="c"><b>${all?Math.round(tot/all*100):0}%</b><span>Tingkat kehadiran</span></div>
+ <div class="c"><b>${rp(total())}</b><span>Total honor ${esc(S.bulan)}</span></div></div>
+ <div class="box"><div class="row">Bulan <input id="bulan" value="${esc(S.bulan)}" style="width:120px"> Tahun <input id="tahun" type="number" value="${S.tahun}">
+ <button class="btn" data-a="add">+ Tambah ekskul</button><button class="btn bad" data-a="reset">${reset?"Klik lagi untuk hapus semua perubahan":"Reset data"}</button></div>
+ <div class="hint">Pilih status tiap pertemuan. Total hadir dan honor dihitung otomatis. Perubahan tersimpan di browser ini.</div></div>
+ <div class="box ov"><table><thead><tr><th>No</th><th>Ekskul</th><th>Hari</th><th>Pengajar</th>
+ ${[1,2,3,4,5].map(i=>`<th>Pert. ${i}</th>`).join("")}<th>Hadir</th><th>Honor/pert.</th><th>Gaji</th><th></th></tr></thead><tbody>
+ ${S.rows.map((r,i)=>`<tr data-i="${i}"><td>${i+1}</td>
+ <td><input data-f="ekskul" value="${esc(r.ekskul)}" style="width:110px"></td>
+ <td><input data-f="hari" value="${esc(r.hari)}" style="width:70px"></td>
+ <td><input data-f="pengajar" value="${esc(r.pengajar)}" style="width:170px"></td>
+ ${r.m.map((x,j)=>`<td><input type="date" data-j="${j}" data-k="0" value="${x[0]}"><br><select data-j="${j}" data-k="1" class="st-${x[1]}"><option value=""></option>${ST.map(s=>`<option ${x[1]===s?"selected":""}>${s}</option>`).join("")}</select></td>`).join("")}
+ <td class="num"><b>${hadir(r)}</b></td>
+ <td><input type="number" data-f="honor" value="${r.honor}"></td>
+ <td class="num"><b>${rp(gaji(r))}</b></td><td><button class="x" data-a="del" title="Hapus">✕</button></td></tr>`).join("")}
+ </tbody><tfoot><tr><td colspan="11" class="num"><b>Total</b></td><td></td><td class="num"><b>${rp(total())}</b></td><td></td></tr></tfoot></table></div>`;
+}
+function waText(r){
+ return `Assalamu’alaikum, ${r.pengajar}\n\nBerikut laporan kehadiran ekskul *${r.ekskul}* (${r.hari}) bulan ${S.bulan} ${S.tahun}:\n\n`+
+ r.m.map((x,i)=>`Pertemuan ${i+1} - ${fd(x[0])} : ${x[1]||"-"}`).join("\n")+
+ `\n\nTotal hadir : ${hadir(r)} pertemuan\nGaji yang diterima : ${rp(gaji(r))}\n\nTerima kasih atas dedikasinya.\n- SMPIT Insan Mandiri Jagakarsa`;
+}
+function vLap(){
+ if(S.sel>=S.rows.length)S.sel=0;
+ const r=S.rows[S.sel];if(!r)return'<div class="box">Belum ada data.</div>';
+ return `<div class="box"><div class="row"><b>Pilih ekskul</b><select id="sel">${S.rows.map((x,i)=>`<option value="${i}" ${i===S.sel?"selected":""}>${esc(x.ekskul)} – ${esc(x.pengajar)}</option>`).join("")}</select></div>
+ <div class="cards"><div class="c"><b>${hadir(r)}</b><span>Total hadir</span></div><div class="c"><b>${rp(gaji(r))}</b><span>Gaji diterima</span></div></div>
+ <textarea id="wa">${esc(waText(r))}</textarea>
+ <div class="row" style="margin-top:10px"><button class="btn pri" data-a="copy">Salin teks</button><button class="btn" data-a="wa">Buka WhatsApp</button><span class="hint" id="msg"></span></div></div>`;
+}
+function vAju(){
+ const sum=S.aju.reduce((a,x)=>a+(x.auto?total():+x.h||0),0);
+ return `<div class="box ov"><div class="row"><b>Resume Pengajuan Ekskul Bulan ${esc(S.bulan)}</b><button class="btn" data-a="addaju">+ Tambah baris</button></div>
+ <table style="min-width:600px"><thead><tr><th>No</th><th>Uraian</th><th>Jumlah</th><th>Keterangan</th><th></th></tr></thead><tbody>
+ ${S.aju.map((x,i)=>`<tr data-i="${i}"><td>${i+1}</td><td><input data-g="u" value="${esc(x.u)}" style="width:100%"></td>
+ <td>${x.auto?`<b>${rp(total())}</b>`:`<input type="number" data-g="h" value="${x.h}" style="width:130px">`}</td>
+ <td><input data-g="k" value="${esc(x.k)}" style="width:100%"></td><td><button class="x" data-a="delaju">✕</button></td></tr>`).join("")}
+ </tbody><tfoot><tr><td colspan="2" class="num"><b>Total Pengeluaran</b></td><td><b>${rp(sum)}</b></td><td colspan="2"></td></tr></tfoot></table></div>`;
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-tab],[data-a]");if(!t)return;
+ if(t.dataset.tab){S.tab=t.dataset.tab;save();return render()}
+ const a=t.dataset.a,i=+(t.closest("tr")||{dataset:{}}).dataset.i;
+ if(a==="add"){S.rows.push({ekskul:"Ekskul baru",hari:"",pengajar:"",honor:50000,id:Date.now(),m:[0,1,2,3,4].map(()=>["",""])})}
+ else if(a==="del"){S.rows.splice(i,1)}
+ else if(a==="reset"){if(!reset){reset=1;render();return}S=def();S.rows[4].m[2][1]="Izin";reset=0}
+ else if(a==="addaju"){S.aju.push({u:"",h:0,k:""})}
+ else if(a==="delaju"){S.aju.splice(i,1)}
+ else if(a==="copy"){const w=document.getElementById("wa");w.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}
+  try{navigator.clipboard.writeText(w.value);ok=true}catch(x){}
+  msg.textContent=ok?"Tersalin ✓":"Salin manual dari kotak teks";return}
+ else if(a==="wa"){window.open("https://wa.me/?text="+encodeURIComponent(document.getElementById("wa").value),"_blank");return}
+ save();render();
+});
+document.addEventListener("change",e=>{
+ const t=e.target,tr=t.closest("tr"),i=tr?+tr.dataset.i:-1;
+ if(t.id==="sel"){S.sel=+t.value;return render()}
+ if(t.id==="bulan"){S.bulan=t.value;save();return render()}
+ if(t.id==="tahun"){S.tahun=+t.value;save();return render()}
+ if(t.dataset.f){S.rows[i][t.dataset.f]=t.dataset.f==="honor"?+t.value:t.value}
+ else if(t.dataset.j!==undefined){S.rows[i].m[+t.dataset.j][+t.dataset.k]=t.value}
+ else if(t.dataset.g){S.aju[i][t.dataset.g]=t.dataset.g==="h"?+t.value:t.value}
+ else return;
+ save();render();
+});
+render();
+</script>
+</body>
+</html>
